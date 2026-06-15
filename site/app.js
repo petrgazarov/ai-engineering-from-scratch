@@ -50,18 +50,30 @@
       var lessons = PHASES[i].lessons;
       totalLessons += lessons.length;
       for (var j = 0; j < lessons.length; j++) {
-        var staticDone = lessons[j].status === 'complete';
         var userDone = false;
         if (hasProgress && lessons[j].url) {
           var lp = window.AIFSProgress.extractPath(lessons[j].url);
           if (lp) userDone = window.AIFSProgress.isLessonComplete(lp);
         }
-        if (staticDone || userDone) completeLessons++;
+        if (userDone) completeLessons++;
       }
     }
     var completePhases = 0;
     for (var p = 0; p < PHASES.length; p++) {
-      if (PHASES[p].status === 'complete') completePhases++;
+      var phaseDone = PHASES[p].lessons.length > 0;
+      for (var k = 0; k < PHASES[p].lessons.length; k++) {
+        var lesson = PHASES[p].lessons[k];
+        var lessonDone = false;
+        if (hasProgress && lesson.url) {
+          var path = window.AIFSProgress.extractPath(lesson.url);
+          if (path) lessonDone = window.AIFSProgress.isLessonComplete(path);
+        }
+        if (!lessonDone) {
+          phaseDone = false;
+          break;
+        }
+      }
+      if (phaseDone) completePhases++;
     }
     return {
       lessons: totalLessons,
@@ -113,15 +125,14 @@
       var total = p.lessons.length;
       var done = 0;
       for (var j = 0; j < p.lessons.length; j++) {
-        var staticDone = p.lessons[j].status === 'complete';
         var userDone = false;
         if (hasProgress && p.lessons[j].url) {
           var lp = window.AIFSProgress.extractPath(p.lessons[j].url);
           if (lp) userDone = window.AIFSProgress.isLessonComplete(lp);
         }
-        if (staticDone || userDone) done++;
+        if (userDone) done++;
       }
-      var statusClass = p.status.replace(/ /g, '-');
+      var statusClass = done === total && total > 0 ? 'complete' : done > 0 ? 'in-progress' : 'planned';
       var roman = toRoman(p.id);
       var num = String(p.id).padStart(2, '0');
       html += '<div class="toc-row" data-phase="' + i + '">';

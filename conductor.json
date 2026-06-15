@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "setup": "test -x .venv/bin/python || uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt line_profiler memory_profiler tensorboard 'datasets>=2.14,<3' 'huggingface_hub>=0.24,<1' 'transformers>=4.30,<5' && .venv/bin/python phases/00-setup-and-tooling/01-dev-environment/code/verify.py",
+    "run": "python3 scripts/serve_site.py"
+  },
+  "runScriptMode": "concurrent"
+}
